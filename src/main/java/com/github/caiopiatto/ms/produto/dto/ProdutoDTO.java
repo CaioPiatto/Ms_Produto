@@ -1,6 +1,7 @@
 package com.github.caiopiatto.ms.produto.dto;
 
 import com.github.caiopiatto.ms.produto.entities.Produto;
+import com.github.caiopiatto.ms.produto.exceptions.dto.CategoriaDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -29,11 +30,16 @@ public class ProdutoDTO {
     @Positive(message = "O campo valor deve ser um número positivo maior que zero")
     private Double valor;
 
+    @NotNull(message = "Campo categoria é requerido")
+    private CategoriaDTO categoria;
+
+
     public ProdutoDTO(Produto produto) {
         id = produto.getId();
         nome = produto.getNome();
         descricao = produto.getDescricao();
         valor = produto.getValor();
+        categoria = new CategoriaDTO(produto.getCategoria());
     }
 }
 

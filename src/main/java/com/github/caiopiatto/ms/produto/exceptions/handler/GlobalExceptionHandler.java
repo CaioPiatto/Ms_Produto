@@ -1,11 +1,13 @@
 package com.github.caiopiatto.ms.produto.exceptions.handler;
 
 
+import com.github.caiopiatto.ms.produto.exceptions.DatabaseException;
 import com.github.caiopiatto.ms.produto.exceptions.ResourceNotFoundException;
 import com.github.caiopiatto.ms.produto.exceptions.dto.CustomErrorDTO;
 import com.github.caiopiatto.ms.produto.exceptions.dto.FieldMessageDTO;
 import com.github.caiopiatto.ms.produto.exceptions.dto.ValidationErrorDTO;
 import jakarta.servlet.http.HttpServletRequest;
+import org.hibernate.exception.GenericJDBCException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -40,10 +42,6 @@ public class GlobalExceptionHandler {
         for (FieldError fieldError : e.getBindingResult().getFieldErrors()) {
             err.addError(fieldError.getField(), fieldError.getDefaultMessage());
 
-
-
-
-
         }
 
         return ResponseEntity.status(status).body(err);
@@ -65,6 +63,31 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.BAD_REQUEST; //404
         CustomErrorDTO err = new CustomErrorDTO(Instant.now(), status.value(),
                 "Requisição inválida (parâmetro com tipo / formato incorreto).", request.getRequestURI());
+
+        return ResponseEntity.status(status).body(err);
+    }
+
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<CustomErrorDTO> handlerGenericException(Exception e,
+                                                                  HttpServletRequest request) {
+        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
+        CustomErrorDTO err = new CustomErrorDTO(
+                Instant.now(), status.value(),
+                "Erro interno esperado.",
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(status).body(err);
+    }
+
+    @ExceptionHandler(DatabaseException.class)
+    public ResponseEntity<CustomErrorDTO> handleDatabase(DatabaseException e,
+                                                         HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.CONFLICT; // 409
+        CustomErrorDTO err = new CustomErrorDTO(Instant.now(), status.value(),
+                e.getMessage(), request.getRequestURI());
 
         return ResponseEntity.status(status).body(err);
     }
